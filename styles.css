@@ -24,6 +24,10 @@ body {
   color: #56607a;
 }
 
+.header button {
+  margin-top: 12px;
+}
+
 .card {
   background: #fff;
   border-radius: 14px;
@@ -119,6 +123,28 @@ button:disabled {
   color: #66738f;
 }
 
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(760px, 100%);
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e4e8f2;
+  padding: 16px;
+}
+
 @media (max-width: 700px) {
   .grid-2 {
     grid-template-columns: 1fr;
@@ -127,5 +153,9 @@ button:disabled {
   .spread {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .modal {
+    align-items: flex-end;
   }
 }

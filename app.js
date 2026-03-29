@@ -18,6 +18,9 @@ const els = {
   emptyState: document.getElementById("empty-state"),
   searchInput: document.getElementById("search-input"),
   exportBtn: document.getElementById("export-btn"),
+  openSettingsBtn: document.getElementById("open-settings-btn"),
+  closeSettingsBtn: document.getElementById("close-settings-btn"),
+  settingsModal: document.getElementById("settings-modal"),
   endpointInput: document.getElementById("llm-endpoint"),
   modelInput: document.getElementById("llm-model")
 };
@@ -38,6 +41,10 @@ function bindEvents() {
   els.exportBtn.addEventListener("click", exportMarkdown);
   els.endpointInput.addEventListener("blur", saveSettings);
   els.modelInput.addEventListener("blur", saveSettings);
+  els.openSettingsBtn.addEventListener("click", openSettingsModal);
+  els.closeSettingsBtn.addEventListener("click", closeSettingsModal);
+  els.settingsModal.addEventListener("click", onModalBackdropClick);
+  window.addEventListener("keydown", onWindowKeydown);
 }
 
 async function onSubmitNote(event) {
@@ -73,6 +80,26 @@ function saveSettings() {
     model: els.modelInput.value.trim() || defaultSettings.model
   };
   saveJSON(STORAGE_KEYS.settings, settings);
+}
+
+function openSettingsModal() {
+  els.settingsModal.classList.remove("hidden");
+}
+
+function closeSettingsModal() {
+  saveSettings();
+  els.settingsModal.classList.add("hidden");
+}
+
+function onModalBackdropClick(event) {
+  if (event.target !== els.settingsModal) return;
+  closeSettingsModal();
+}
+
+function onWindowKeydown(event) {
+  if (event.key !== "Escape") return;
+  if (els.settingsModal.classList.contains("hidden")) return;
+  closeSettingsModal();
 }
 
 async function extractFactsWithLLM(rawNote) {
