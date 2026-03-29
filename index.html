@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>事实笔记</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>事实笔记</h1>
+        <p>低摩擦记录，自动提取事实，时间线管理。</p>
+      </header>
+
+      <section class="card">
+        <h2>记录输入</h2>
+        <form id="note-form" class="stack">
+          <textarea
+            id="note-input"
+            placeholder="想到什么就记什么，直接写流水账。"
+            rows="5"
+            required
+          ></textarea>
+          <div class="row">
+            <button type="submit" id="submit-btn">追加记录</button>
+            <span id="status" class="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>模型配置</h2>
+        <div class="grid-2">
+          <label class="stack">
+            <span>接口地址</span>
+            <input id="llm-endpoint" type="text" placeholder="http://localhost:11434/api/chat" />
+          </label>
+          <label class="stack">
+            <span>模型名称</span>
+            <input id="llm-model" type="text" placeholder="qwen2.5:7b" />
+          </label>
+        </div>
+        <p class="hint">默认按 Ollama Chat API 调用本地模型，配置会保存在浏览器本地。</p>
+      </section>
+
+      <section class="card">
+        <div class="row spread">
+          <h2>事实时间线</h2>
+          <div class="row">
+            <input id="search-input" type="text" placeholder="搜索关键词" />
+            <button id="export-btn" type="button">导出 Markdown</button>
+          </div>
+        </div>
+        <ul id="timeline" class="timeline"></ul>
+        <p id="empty-state" class="empty">暂无事实条目，先记录一条吧。</p>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
