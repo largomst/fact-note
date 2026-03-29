@@ -9,33 +9,45 @@
   <body>
     <main class="container">
       <header class="header">
-        <h1>事实笔记</h1>
-        <p>低摩擦记录，自动提取事实，时间线管理。</p>
-        <button id="open-settings-btn" type="button">模型配置</button>
+        <div>
+          <p class="eyebrow">FACT NOTE</p>
+          <h1>事实笔记</h1>
+          <p class="subtitle">像记剪贴板一样记录生活事实，让大脑专注在真正重要的事。</p>
+        </div>
+        <div class="header-actions">
+          <span id="model-badge" class="badge">模型：qwen2.5:7b</span>
+          <button id="open-settings-btn" class="ghost-btn" type="button">模型配置</button>
+        </div>
       </header>
 
-      <section class="card">
-        <h2>记录输入</h2>
+      <section class="card card-input">
+        <div class="section-head">
+          <h2>快速记录</h2>
+          <p>仅记录事实，不整理、不分类，先写下来再说。</p>
+        </div>
         <form id="note-form" class="stack">
           <textarea
             id="note-input"
             placeholder="想到什么就记什么，直接写流水账。"
-            rows="5"
+            rows="6"
             required
           ></textarea>
-          <div class="row">
-            <button type="submit" id="submit-btn">追加记录</button>
-            <span id="status" class="status"></span>
+          <div class="row form-actions">
+            <button type="submit" id="submit-btn">追加事实</button>
+            <span id="status" class="status" role="status" aria-live="polite"></span>
           </div>
         </form>
       </section>
 
       <section class="card">
-        <div class="row spread">
-          <h2>事实时间线</h2>
-          <div class="row">
+        <div class="section-head row spread">
+          <div>
+            <h2>事实时间线</h2>
+            <p>按时间回看你的真实发生，支持检索与导出。</p>
+          </div>
+          <div class="row timeline-tools">
             <input id="search-input" type="text" placeholder="搜索关键词" />
-            <button id="export-btn" type="button">导出 Markdown</button>
+            <button id="export-btn" class="ghost-btn" type="button">导出 Markdown</button>
           </div>
         </div>
         <ul id="timeline" class="timeline"></ul>
@@ -47,7 +59,7 @@
       <div class="modal-card">
         <div class="row spread">
           <h2 id="settings-title">模型配置</h2>
-          <button id="close-settings-btn" type="button">关闭</button>
+          <button id="close-settings-btn" class="ghost-btn" type="button">关闭</button>
         </div>
         <div class="grid-2">
           <label class="stack">
@@ -60,6 +72,10 @@
           </label>
         </div>
         <p class="hint">默认按 Ollama Chat API 调用本地模型，配置会保存在浏览器本地。</p>
+        <div class="row modal-actions">
+          <button id="cancel-settings-btn" class="ghost-btn" type="button">取消</button>
+          <button id="save-settings-btn" type="button">保存配置</button>
+        </div>
       </div>
     </div>
     <script src="./app.js"></script>

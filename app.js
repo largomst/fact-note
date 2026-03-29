@@ -18,8 +18,11 @@ const els = {
   emptyState: document.getElementById("empty-state"),
   searchInput: document.getElementById("search-input"),
   exportBtn: document.getElementById("export-btn"),
+  modelBadge: document.getElementById("model-badge"),
   openSettingsBtn: document.getElementById("open-settings-btn"),
   closeSettingsBtn: document.getElementById("close-settings-btn"),
+  cancelSettingsBtn: document.getElementById("cancel-settings-btn"),
+  saveSettingsBtn: document.getElementById("save-settings-btn"),
   settingsModal: document.getElementById("settings-modal"),
   endpointInput: document.getElementById("llm-endpoint"),
   modelInput: document.getElementById("llm-model")
@@ -31,6 +34,7 @@ let settings = loadJSON(STORAGE_KEYS.settings, defaultSettings);
 
 els.endpointInput.value = settings.endpoint;
 els.modelInput.value = settings.model;
+renderModelBadge();
 
 bindEvents();
 renderTimeline();
@@ -39,10 +43,10 @@ function bindEvents() {
   els.form.addEventListener("submit", onSubmitNote);
   els.searchInput.addEventListener("input", renderTimeline);
   els.exportBtn.addEventListener("click", exportMarkdown);
-  els.endpointInput.addEventListener("blur", saveSettings);
-  els.modelInput.addEventListener("blur", saveSettings);
   els.openSettingsBtn.addEventListener("click", openSettingsModal);
-  els.closeSettingsBtn.addEventListener("click", closeSettingsModal);
+  els.closeSettingsBtn.addEventListener("click", () => closeSettingsModal(false));
+  els.cancelSettingsBtn.addEventListener("click", () => closeSettingsModal(false));
+  els.saveSettingsBtn.addEventListener("click", saveSettingsFromModal);
   els.settingsModal.addEventListener("click", onModalBackdropClick);
   window.addEventListener("keydown", onWindowKeydown);
 }
@@ -80,26 +84,39 @@ function saveSettings() {
     model: els.modelInput.value.trim() || defaultSettings.model
   };
   saveJSON(STORAGE_KEYS.settings, settings);
+  renderModelBadge();
 }
 
 function openSettingsModal() {
+  els.endpointInput.value = settings.endpoint;
+  els.modelInput.value = settings.model;
   els.settingsModal.classList.remove("hidden");
+  els.endpointInput.focus();
 }
 
-function closeSettingsModal() {
-  saveSettings();
+function closeSettingsModal(shouldSave) {
+  if (shouldSave) saveSettings();
   els.settingsModal.classList.add("hidden");
 }
 
 function onModalBackdropClick(event) {
   if (event.target !== els.settingsModal) return;
-  closeSettingsModal();
+  closeSettingsModal(false);
 }
 
 function onWindowKeydown(event) {
   if (event.key !== "Escape") return;
   if (els.settingsModal.classList.contains("hidden")) return;
-  closeSettingsModal();
+  closeSettingsModal(false);
+}
+
+function saveSettingsFromModal() {
+  closeSettingsModal(true);
+  setStatus("模型配置已保存");
+}
+
+function renderModelBadge() {
+  els.modelBadge.textContent = `模型：${settings.model}`;
 }
 
 async function extractFactsWithLLM(rawNote) {
@@ -172,10 +189,42 @@ function renderTimeline() {
   for (const item of displayFacts) {
     const li = document.createElement("li");
     li.className = "timeline-item";
+
+    const top = document.createElement("div");
+    top.className = "timeline-top";
+
+    const meta = document.createElement("div");
+    meta.className = "timeline-meta";
     const time = formatDateTime(item.createdAt);
-    li.innerHTML = `<div class="timeline-meta">${time}</div><div>${escapeHTML(item.fact)}</div>`;
+    meta.textContent = time;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "timeline-delete-btn";
+    removeBtn.textContent = "删除";
+    removeBtn.addEventListener("click", () => deleteFact(item.id));
+
+    top.appendChild(meta);
+    top.appendChild(removeBtn);
+
+    const content = document.createElement("div");
+    content.textContent = item.fact || "";
+
+    li.appendChild(top);
+    li.appendChild(content);
     els.timeline.appendChild(li);
   }
+}
+
+function deleteFact(factId) {
+  const shouldDelete = window.confirm("确认删除这条事实吗？");
+  if (!shouldDelete) return;
+  const nextFacts = facts.filter((item) => item.id !== factId);
+  if (nextFacts.length === facts.length) return;
+  facts = nextFacts;
+  saveJSON(STORAGE_KEYS.facts, facts);
+  renderTimeline();
+  setStatus("已删除 1 条事实");
 }
 
 function exportMarkdown() {
@@ -254,7 +303,11 @@ function sanitizeFact(text) {
 
 function setBusy(isBusy, statusText) {
   els.submitBtn.disabled = isBusy;
-  els.status.textContent = statusText || "";
+  setStatus(statusText || "");
+}
+
+function setStatus(text) {
+  els.status.textContent = text;
 }
 
 function formatDateTime(iso) {
@@ -273,13 +326,6 @@ function formatTime(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "00:00";
   return date.toLocaleTimeString("zh-CN", { hour12: false });
-}
-
-function escapeHTML(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }
 
 function createId() {
